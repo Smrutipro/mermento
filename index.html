@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bundle Builder</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      background: #fff;
+    }
+    .container {
+      display: flex;
+      padding: 20px;
+      gap: 20px;
+    }
+    .products {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      flex: 3;
+    }
+    .product {
+      border: 1px solid #ccc;
+      padding: 10px;
+      text-align: center;
+    }
+    .product img {
+      width: 100%;
+      height: auto;
+    }
+    .bundle {
+      flex: 1;
+      border: 1px solid #000;
+      padding: 20px;
+    }
+    .bundle-items {
+      min-height: 200px;
+      background: #f9f9f9;
+      margin-bottom: 10px;
+      padding: 10px;
+    }
+    button {
+      padding: 8px 12px;
+      background: black;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+    button:disabled {
+      background: #ccc;
+    }
+  </style>
+</head>
+<body>
+  <h2 style="text-align:center">Buy 3 and Save 30%</h2>
+  <div class="container">
+    <div class="products" id="products"></div>
+    <div class="bundle">
+      <h3>Create a Bundle</h3>
+      <p>Add at least <strong>3</strong> products and <strong>Save 30%</strong>.</p>
+      <div class="bundle-items" id="bundleItems"></div>
+      <p>Discount: - <span id="discount">$0.00</span></p>
+      <p>Subtotal: <span id="subtotal">$0.00</span></p>
+      <button id="proceedBtn" disabled>Add 3 Items to Proceed</button>
+    </div>
+  </div>
+
+  <script>
+    const products = [
+      { id: 1, name: "Tie-Dye Lounge Set", price: 150, img: "assets/Product1.jpg" },
+      { id: 2, name: "Sunburst Tracksuit", price: 150, img: "assets/Product2.jpg" },
+      { id: 3, name: "Retro Red Streetwear", price: 150, img: "assets/Product3.jpg" },
+      { id: 4, name: "Urban Sportwear Combo", price: 150, img: "assets/Product4.jpg" },
+      { id: 5, name: "Oversized Knit & Coat", price: 150, img: "assets/Product6.jpg" },
+      { id: 6, name: "Chic Monochrome Blazer", price: 150, img: "assets/Product7.jpg" },
+    ];
+
+    const bundle = [];
+    const productsContainer = document.getElementById("products");
+    const bundleItems = document.getElementById("bundleItems");
+    const discountSpan = document.getElementById("discount");
+    const subtotalSpan = document.getElementById("subtotal");
+    const proceedBtn = document.getElementById("proceedBtn");
+
+    function renderProducts() {
+      products.forEach((product) => {
+        const div = document.createElement("div");
+        div.className = "product";
+        div.innerHTML = `
+          <img src="${product.img}" alt="${product.name}" />
+          <h4>${product.name}</h4>
+          <p>$${product.price.toFixed(2)}</p>
+          <button onclick="addToBundle(${product.id})">Add to Bundle</button>
+        `;
+        productsContainer.appendChild(div);
+      });
+    }
+
+    function addToBundle(id) {
+      const item = products.find(p => p.id === id);
+      if (!bundle.includes(item)) {
+        bundle.push(item);
+        updateBundleUI();
+      }
+    }
+
+    function updateBundleUI() {
+      bundleItems.innerHTML = "";
+      let total = 0;
+      bundle.forEach(item => {
+        const div = document.createElement("div");
+        div.textContent = item.name + " - $" + item.price.toFixed(2);
+        bundleItems.appendChild(div);
+        total += item.price;
+      });
+
+      let discount = bundle.length >= 3 ? total * 0.3 : 0;
+      let subtotal = total - discount;
+
+      discountSpan.textContent = "$" + discount.toFixed(2);
+      subtotalSpan.textContent = "$" + subtotal.toFixed(2);
+
+      proceedBtn.disabled = bundle.length < 3;
+    }
+
+    renderProducts();
+  </script>
+</body>
+</html>
